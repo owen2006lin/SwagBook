@@ -42,6 +42,7 @@ The workspace is split into four clean areas:
 | **`src/`** | Your project-specific code only (models, datasets, probes, evaluators). | Yes |
 | **`mlflow/`** | Core MLflow runner (`tracking.py`, `experiment.py`, `run_experiment.py`) plus two active drop-in folders: `templates-used/` and `scripts-used/`. | Yes |
 | **`configs/`** | YAML configs for custom project experiments written in `src/`. | Yes |
+| **`runs/`** | Git-tracked Markdown records (`runs/<YYYY-MM-DD>-<slug>/context.md` and `results.md`) for every Major and Minor run. | Yes |
 | **`mlflow-reusable/`** | Library of preexisting templates and helper scripts. Ignored until you copy or drag something into `mlflow/`. See [mlflow-reusable/README.md](mlflow-reusable/README.md). | Optional |
 
 ### Where runs are stored
@@ -167,12 +168,30 @@ Open `http://127.0.0.1:5000` in your browser to compare curves, parameters, tags
 
 ---
 
+## Major vs. Minor runs
+
+When running experiments with an agent, every run gets a folder in `runs/<YYYY-MM-DD>-<slug>/` with a `context.md` (motivation and plan) and a `results.md` (numbers and artifact links pulled from `mlflow.db` and `mlartifacts/`):
+
+- **Minor run** (fast checks, probes, low-cost ablations):
+  1. Agent drafts `runs/<slug>/context.md` so you can see the motivation.
+  2. Agent writes the script/config and executes it through MLflow right away.
+  3. Agent drafts `runs/<slug>/results.md` citing the logged `run_id`, metrics in `mlflow.db`, and files in `mlartifacts/`.
+- **Major run** (expensive training/fine-tuning, full sweeps, key hypothesis tests):
+  1. Agent drafts `runs/<slug>/context.md` (including success/falsification criteria and compute scope) and **stops**.
+  2. **You review and sign off** on `context.md` before anything runs.
+  3. Only after sign-off does the agent run through MLflow and write `runs/<slug>/results.md`.
+
+---
+
 ## Working with agents
 
-Gemini automatically discovers the instructions for this workflow via [GEMINI.md](../GEMINI.md). With other agents, point them to `research-code/mlflow-skill/SKILL.md` first.
+Gemini automatically discovers both skills via [GEMINI.md](../GEMINI.md). With other agents, point them to the relevant skill first:
+
+- **Setup & reusable components**: `research-code/mlflow-setup-skill/SKILL.md`
+- **Running experiments (major & minor runs)**: `research-code/mlflow-run-skill/SKILL.md`
 
 Example prompts:
 
 - *"Activate the `basic-training` template and `compare_runs.py` script from `mlflow-reusable/`."*
-- *"Create a fine-tune probing experiment in `src/` that logs cosine similarity every 50 steps and links to tree node `experiment-e`."*
-- *"Run a sweep over `learning_rate` and `regularization`, then print a comparison table for this week's status report."*
+- *"Make a minor run checking whether higher regularization reduces overfitting on our toy setup."*
+- *"Draft a major run for a full learning-rate/regularization sweep linked to `experiment-a1` — let me sign off on `context.md` before running."*
