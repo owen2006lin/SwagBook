@@ -1,6 +1,6 @@
 # Research Tree
 
-Each node in the diagram has a matching file or folder here, named after its id (for example, `root` is `root.md` and `folder` is `folder/`).
+Each node in the diagram has a matching file here, named after its id (for example, `root` is `root.md`). A folder node links to a file inside that folder with the folder's name (`folder` is `folder/folder.md`), which links to the other files there.
 
 ```mermaid
 graph TD
@@ -29,12 +29,12 @@ graph TD
     click direction-c href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/direction-c.md" "Open direction-c.md" _blank
     click node-d href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-d.md" "Open node-d.md" _blank
     click node-e href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-e.md" "Open node-e.md" _blank
-    click folder href "https://github.com/owen2006lin/SwagBook/tree/master/research-context/tree/folder" "Open folder/" _blank
+    click folder href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/folder/folder.md" "Open folder/folder.md" _blank
 ```
 
 A node can have more than one parent (Node E is reached from both Hypothesis B and Node D); its file lists them under `parents`.
 
-Clicking a node opens its file or folder in a new tab. Links point at the `master` branch of the GitHub repo; update them if the repo or branch changes.
+Clicking a node opens its file in a new tab. Links point at the `master` branch of the GitHub repo; update them if the repo or branch changes.
 
 ## Nodes
 
@@ -46,4 +46,4 @@ Clicking a node opens its file or folder in a new tab. Links point at the `maste
   - [Direction C](direction-c.md)
     - [Node D](node-d.md)
       - [Node E](node-e.md)
-  - [folder/](folder/)
+  - [folder/](folder/folder.md)
