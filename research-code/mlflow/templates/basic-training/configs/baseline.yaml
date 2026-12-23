@@ -1,0 +1,17 @@
+experiment_name: "example-baseline"
+template: "basic-training"
+run_name: "baseline-v1"
+seed: 42
+
+# Optional tags to connect runs back to research-context/
+tags:
+  tree_node: "experiment-a1"
+  stage: "baseline"
+  owner: "researcher"
+
+# Parameters specific to the basic-training template
+params:
+  epochs: 20
+  learning_rate: 0.03
+  regularization: 0.01
+  hidden_dim: 64

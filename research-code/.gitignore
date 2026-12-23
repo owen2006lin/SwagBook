@@ -1,0 +1,17 @@
+# Local MLflow storage (do not commit tracking DB or artifacts)
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
+
+# Local scratch / outputs
+outputs/
+*.log
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
