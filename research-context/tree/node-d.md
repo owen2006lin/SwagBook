@@ -2,7 +2,7 @@
 id: node-d
 label: Node D
 parent: direction-c
-children: [node-e]
+children: [experiment-e]
 ---
 
 # Node D

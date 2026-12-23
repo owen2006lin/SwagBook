@@ -2,7 +2,7 @@
 id: hypothesis-b
 label: Hypothesis B
 parent: root
-children: [node-e]
+children: [experiment-e]
 ---
 
 # Hypothesis B

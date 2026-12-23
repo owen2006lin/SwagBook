@@ -11,7 +11,7 @@ graph TD
     result-a["<s>Result A</s><br/>dead end"]:::deadEnd
     direction-c["Direction C"]
     node-d["Node D"]
-    node-e["Node E"]
+    experiment-e["Experiment E"]
     new-source("New Source / Paper"):::external
     node-f["Node F"]
     folder[/"folder/"/]
@@ -22,9 +22,9 @@ graph TD
     experiment-a1 --> result-a
     root --> direction-c
     direction-c --> node-d
-    node-d --> node-e
-    hypothesis-b --> node-e
-    node-e --> node-f
+    node-d --> experiment-e
+    hypothesis-b --> experiment-e
+    experiment-e --> node-f
     new-source --> node-f
     root --> folder
 
@@ -35,7 +35,7 @@ graph TD
     click result-a href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/result-a.md" "Open result-a.md" _blank
     click direction-c href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/direction-c.md" "Open direction-c.md" _blank
     click node-d href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-d.md" "Open node-d.md" _blank
-    click node-e href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-e.md" "Open node-e.md" _blank
+    click experiment-e href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/experiment-e.md" "Open experiment-e.md" _blank
     click new-source href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/new-source.md" "Open new-source.md" _blank
     click node-f href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-f.md" "Open node-f.md" _blank
     click folder href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/folder/folder.md" "Open folder/folder.md" _blank
@@ -44,7 +44,7 @@ graph TD
     classDef external stroke-dasharray:5 5
 ```
 
-A node can have more than one parent (Node E is reached from both Hypothesis B and Node D); its file lists them under `parents`.
+A node can have more than one parent (Experiment E is reached from both Hypothesis B and Node D); its file lists them under `parents`.
 
 A rounded node with a dashed border is an outside source, such as a paper. Nothing in the tree leads to it, but it can feed into nodes (New Source / Paper feeds into Node F). Its file has `parent: null`, and in the diagram it gets the `external` class.
 
@@ -59,11 +59,11 @@ Clicking a node opens its file in a new tab. Links point at the `master` branch 
     - [Experiment A1](experiment-a1.md)
       - [~~Result A~~](result-a.md) (dead end)
   - [Hypothesis B](hypothesis-b.md)
-    - [Node E](node-e.md)
+    - [Experiment E](experiment-e.md)
       - [Node F](node-f.md)
   - [Direction C](direction-c.md)
     - [Node D](node-d.md)
-      - [Node E](node-e.md)
+      - [Experiment E](experiment-e.md)
         - [Node F](node-f.md)
   - [folder/](folder/folder.md)
 
