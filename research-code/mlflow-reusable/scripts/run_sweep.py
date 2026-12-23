@@ -1,12 +1,11 @@
-"""Optional, experiment-agnostic script: run a parameter grid sweep using nested MLflow runs.
+"""Reusable, experiment-agnostic script: run a parameter grid sweep with nested MLflow runs.
 
-Creates one parent run for the sweep and one child run (`nested=True`) per
-parameter combination, then records the best child run on the parent (when
-`optimize_metric` is set).
+Drag and drop this file into `mlflow/scripts-used/` to activate it for your
+project. No import changes are needed.
 
-Examples:
-    python mlflow/scripts/run_sweep.py --template basic-training --config sweep
-    python mlflow/scripts/run_sweep.py --config mlflow/templates/basic-training/configs/sweep.yaml
+Examples (once in `mlflow/scripts-used/`):
+    python mlflow/scripts-used/run_sweep.py --template basic-training --config sweep
+    python mlflow/scripts-used/run_sweep.py --config configs/my_sweep.yaml
 """
 
 from __future__ import annotations
@@ -21,11 +20,13 @@ import mlflow
 import yaml
 
 RESEARCH_CODE_DIR = Path(__file__).resolve().parents[2]
-if str(RESEARCH_CODE_DIR) not in sys.path:
-    sys.path.insert(0, str(RESEARCH_CODE_DIR))
+MLFLOW_DIR = RESEARCH_CODE_DIR / "mlflow"
+for _p in (str(MLFLOW_DIR), str(RESEARCH_CODE_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from src.mlflow.experiment import execute_single_run, resolve_template_config
-from src.mlflow.tracking import start_experiment_run
+from experiment import execute_single_run, resolve_template_config
+from tracking import start_experiment_run
 
 
 def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
@@ -34,13 +35,13 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
         "--template",
         type=str,
         default=None,
-        help="Template folder name in mlflow/templates/ (looks up sweep config inside its folder).",
+        help="Template folder name in mlflow/templates-used/ (looks up sweep config inside its folder).",
     )
     parser.add_argument(
         "--config",
         type=str,
         default=None,
-        help="Sweep YAML config path, or config name inside mlflow/templates/<template>/configs/.",
+        help="Sweep YAML config path, or config name inside mlflow/templates-used/<template>/configs/.",
     )
     return parser, parser.parse_args()
 

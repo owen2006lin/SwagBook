@@ -1,4 +1,4 @@
-"""General experiment abstraction and template loader for local MLflow workflows.
+"""General experiment abstraction and active template loader.
 
 Any experiment — training, fine-tuning with intermediate probes, evaluation,
 ablations, data analysis, etc. — implements the same simple contract:
@@ -6,20 +6,24 @@ ablations, data analysis, etc. — implements the same simple contract:
     def run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult:
         ...
 
-Templates live in self-contained folders under `research-code/mlflow/templates/<name>/`:
-    mlflow/templates/<name>/
+Active templates live in `research-code/mlflow/templates-used/<name>/`:
+    mlflow/templates-used/<name>/
     ├── experiment.py          # defines `run(params, ctx) -> ExperimentResult`
     └── configs/               # YAML configs specific to this template
         └── ...
 
-Note: Neither `research-code/mlflow/` nor `research-code/src/mlflow/` contains
-an `__init__.py` so neither can ever shadow the installed `mlflow` package.
+To activate a reusable template, drag and drop its folder from
+`mlflow-reusable/templates/` into `mlflow/templates-used/`.
+
+Note: `research-code/mlflow/` intentionally has NO `__init__.py` so it never
+shadows the installed `mlflow` Python package.
 """
 
 from __future__ import annotations
 
 import importlib
 import importlib.util
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol
@@ -27,9 +31,15 @@ from typing import Any, Callable, Protocol
 import mlflow
 import yaml
 
-from src.mlflow.tracking import RESEARCH_CODE_DIR, start_experiment_run
+MLFLOW_DIR = Path(__file__).resolve().parent
+RESEARCH_CODE_DIR = MLFLOW_DIR.parent
+for _p in (str(MLFLOW_DIR), str(RESEARCH_CODE_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-TEMPLATES_DIR = RESEARCH_CODE_DIR / "mlflow" / "templates"
+from tracking import start_experiment_run
+
+TEMPLATES_DIR = MLFLOW_DIR / "templates-used"
 
 
 class RunContext:
@@ -113,7 +123,7 @@ def _find_entry_file(template_dir: Path) -> Path | None:
 
 
 def get_template_dir(template_name: str) -> Path | None:
-    """Return `mlflow/templates/<template_name>` if it exists as a template folder."""
+    """Return `mlflow/templates-used/<template_name>` if it exists."""
     if ":" in template_name:
         return None
     candidate = TEMPLATES_DIR / template_name
@@ -123,7 +133,7 @@ def get_template_dir(template_name: str) -> Path | None:
 
 
 def list_templates() -> list[str]:
-    """Discover all template folders under `mlflow/templates/` plus registered templates."""
+    """Discover all active template folders under `mlflow/templates-used/`."""
     names = set(_TEMPLATE_REGISTRY.keys())
     if TEMPLATES_DIR.is_dir():
         for child in TEMPLATES_DIR.iterdir():
@@ -134,7 +144,7 @@ def list_templates() -> list[str]:
 
 
 def list_template_configs(template_name: str) -> list[Path]:
-    """List YAML configs belonging to a template folder."""
+    """List YAML configs belonging to an active template folder."""
     template_dir = get_template_dir(template_name)
     if template_dir is None:
         return []
@@ -170,7 +180,7 @@ def resolve_template_config(
     template_name: str,
     config_name: str | Path | None = None,
 ) -> Path:
-    """Resolve a config file for a template from `mlflow/templates/<name>/configs/`."""
+    """Resolve a config file for an active template in `mlflow/templates-used/<name>/configs/`."""
     if config_name is not None:
         direct = Path(config_name)
         if direct.is_file():
@@ -179,7 +189,8 @@ def resolve_template_config(
     template_dir = get_template_dir(template_name)
     if template_dir is None:
         raise FileNotFoundError(
-            f"Template folder for '{template_name}' not found under '{TEMPLATES_DIR}'."
+            f"Active template '{template_name}' not found under '{TEMPLATES_DIR}'. "
+            "If it lives in mlflow-reusable/templates/, drag and drop it into mlflow/templates-used/."
         )
 
     if config_name is not None:
@@ -226,10 +237,10 @@ def _load_template_from_file(template_name: str, entry_file: Path) -> Experiment
 
 
 def resolve_experiment(target: str) -> tuple[ExperimentCallable, Path | None]:
-    """Resolve a template folder name or a `module.path:callable` target.
+    """Resolve an active template folder name or a `module.path:callable` target.
 
     Returns `(callable, template_dir)` where `template_dir` is set when loaded
-    from `mlflow/templates/<name>/`.
+    from `mlflow/templates-used/<name>/`.
     """
     if ":" in target:
         module_name, attr_name = target.split(":", 1)
@@ -250,9 +261,10 @@ def resolve_experiment(target: str) -> tuple[ExperimentCallable, Path | None]:
 
     available = ", ".join(list_templates()) or "(none)"
     raise KeyError(
-        f"Unknown experiment template '{target}'. "
-        f"Available templates in '{TEMPLATES_DIR}': {available}. "
-        "Or pass a 'module.path:callable' target."
+        f"Unknown active template '{target}'. "
+        f"Available in '{TEMPLATES_DIR}': {available}. "
+        "Drag a folder from mlflow-reusable/templates/ into mlflow/templates-used/, "
+        "or pass a 'src.my_module:run' target."
     )
 
 

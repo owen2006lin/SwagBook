@@ -1,0 +1,12 @@
+experiment_name: "dummy-example"
+template: "dummy-example"
+run_name: "dummy-run-1"
+seed: 0
+
+tags:
+  tree_node: "example-node"
+  stage: "demo"
+
+params:
+  num_steps: 5
+  scale: 1.0

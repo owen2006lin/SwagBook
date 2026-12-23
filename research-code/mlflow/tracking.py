@@ -16,7 +16,8 @@ from typing import Any, Iterator
 import mlflow
 from mlflow.tracking import MlflowClient
 
-RESEARCH_CODE_DIR = Path(__file__).resolve().parents[2]
+MLFLOW_DIR = Path(__file__).resolve().parent
+RESEARCH_CODE_DIR = MLFLOW_DIR.parent
 DEFAULT_DB_PATH = RESEARCH_CODE_DIR / "mlflow.db"
 DEFAULT_ARTIFACTS_DIR = RESEARCH_CODE_DIR / "mlartifacts"
 

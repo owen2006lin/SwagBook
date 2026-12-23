@@ -15,9 +15,17 @@ End-of-week status probes in [research-context/status_reports/](research-context
 
 - See [research-context/status_reports/README.md](research-context/status_reports/README.md) for templates and usage.
 
+## Research code (local MLflow experiments)
+
+An experiment-agnostic local MLflow workflow in [research-code/](research-code/) that keeps your project code (`src/`), active MLflow runners (`mlflow/`), and reusable boilerplate library (`mlflow-reusable/`) cleanly separated.
+
+- See [research-code/README.md](research-code/README.md) for the workflow overview, setup, and basic usage.
+- See [research-code/mlflow-reusable/README.md](research-code/mlflow-reusable/README.md) for the catalog of drag-and-drop templates and helper scripts.
+
 ## Working with agents
 
-Gemini automatically discovers the skills for both sections via [GEMINI.md](GEMINI.md). With other agents, point them to the relevant skill first:
+Gemini automatically discovers the skills for all three sections via [GEMINI.md](GEMINI.md). With other agents, point them to the relevant skill first:
 
 - Tree: `research-context/tree/tree-skill/SKILL.md`
 - Status reports: `research-context/status_reports/status-reports-skill/SKILL.md`
+- Research code / MLflow: `research-code/mlflow-skill/SKILL.md`

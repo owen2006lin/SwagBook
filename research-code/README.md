@@ -1,99 +1,161 @@
-# Research Code (Local MLflow Template)
+# Research Code (Local MLflow Workflow)
 
-A lightweight, experiment-agnostic template for running and tracking local experiments with **MLflow** — whether you are training a model, measuring probes during fine-tuning, running evaluations/ablations, or analyzing data.
+A lightweight, experiment-agnostic local MLflow workflow built for any kind of research experiment — model training, fine-tuning with intermediate probes, evaluations, ablations, or data analysis.
 
-## Layout
+## How the workflow works
 
-- **`src/`** holds code that always runs. Core MLflow plumbing lives in `src/mlflow/` to keep it cleanly separated from your project-specific modules in `src/`.
-- **`mlflow/`** holds optional, reusable MLflow assets: self-contained experiment templates (`mlflow/templates/`) and optional experiment-agnostic helper scripts (`mlflow/scripts/`).
+```mermaid
+flowchart LR
+    subgraph Reusable["mlflow-reusable/ (Catalog)"]
+        RT["templates/<br/>basic-training, dummy-example"]
+        RS["scripts/<br/>compare_runs, run_sweep, dummy_script"]
+    end
 
-```text
-research-code/
-├── src/                         # Core code (always needed)
-│   ├── __init__.py
-│   └── mlflow/                  # Core MLflow plumbing (separated from project code)
-│       ├── tracking.py          # Local SQLite + artifact store setup & run wrapper
-│       ├── experiment.py        # RunContext, ExperimentResult, template loader & runner
-│       └── run_experiment.py    # Main experiment runner CLI
-├── mlflow/                      # Optional templates & experiment-agnostic scripts
-│   ├── scripts/                 # Optional, experiment-agnostic helper scripts
-│   │   ├── compare_runs.py      # Print a Markdown comparison table of local runs
-│   │   └── run_sweep.py         # Run a nested-run parameter grid sweep
-│   └── templates/               # Self-contained experiment templates (code + configs)
-│       └── basic-training/
-│           ├── experiment.py    # Defines `run(params, ctx) -> ExperimentResult`
-│           └── configs/
-│               ├── baseline.yaml
-│               └── sweep.yaml
-├── configs/                     # Project-level configs (for custom experiments outside templates/)
-├── pyproject.toml
-├── requirements.txt
-└── .gitignore                   # Ignores mlflow.db and mlartifacts/
+    subgraph Active["mlflow/ (Active Runner)"]
+        TU["templates-used/"]
+        SU["scripts-used/"]
+        RUN["run_experiment.py"]
+    end
+
+    SRC["src/<br/>(Project-specific code)"]
+    CFG["configs/<br/>(Project YAML configs)"]
+    DB[("mlflow.db<br/>(Params, metrics, tags)")]
+    ART["mlartifacts/<br/>(Configs, JSONs, models)"]
+    UI["MLflow UI<br/>(localhost:5000)"]
+
+    RT -. "drag & drop" .-> TU
+    RS -. "drag & drop" .-> SU
+    TU --> RUN
+    SRC --> RUN
+    CFG --> RUN
+    RUN --> DB
+    RUN --> ART
+    DB --> UI
+    ART --> UI
+    DB --> SU
 ```
 
-> **Note:** Neither `research-code/mlflow/` nor `research-code/src/mlflow/` has an `__init__.py` file — keeping `__init__.py` out of both directories ensures they never shadow the installed `mlflow` Python package.
+The workspace is split into four clean areas:
 
-## How Templates Work
+| Folder | Role | Always needed? |
+| :--- | :--- | :--- |
+| **`src/`** | Your project-specific code only (models, datasets, probes, evaluators). | Yes |
+| **`mlflow/`** | Core MLflow runner (`tracking.py`, `experiment.py`, `run_experiment.py`) plus two active drop-in folders: `templates-used/` and `scripts-used/`. | Yes |
+| **`configs/`** | YAML configs for custom project experiments written in `src/`. | Yes |
+| **`mlflow-reusable/`** | Library of preexisting templates and helper scripts. Ignored until you copy or drag something into `mlflow/`. See [mlflow-reusable/README.md](mlflow-reusable/README.md). | Optional |
 
-Every template is a self-contained folder under `mlflow/templates/<template-name>/`:
+### Where runs are stored
 
-- `experiment.py` defines `run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult`.
-- `configs/` holds YAML configs specific to that template.
+All tracking is **local** and gitignored:
 
-Whenever the main loop (`src/mlflow/run_experiment.py`) runs with `--template <name>`, it looks inside `mlflow/templates/<name>/` for both the experiment implementation and its configs. Inside an experiment, `ctx.load_config("extra.yaml")` also resolves auxiliary configs from that same template folder.
+- **`mlflow.db`** (SQLite) — Stores experiments, runs, parameters, step-by-step metrics, and tags (`git.commit`, `git.branch`, `git.dirty`, `experiment.template`, and any custom tags like `tree_node`).
+- **`mlartifacts/`** — Stores output files per run (an exact snapshot of the YAML config, `summary/metrics.json`, and any artifacts your experiment logs).
 
-For project-specific experiments outside `mlflow/templates/`, put your module in `src/` and point `template` in your YAML config to `"src.my_module:run"`.
+> **Important:** Do not add an `__init__.py` file inside `research-code/mlflow/`. Keeping it without `__init__.py` prevents it from shadowing the installed `mlflow` Python package.
 
-## How Local Tracking Is Configured
+---
 
-[src/mlflow/tracking.py](src/mlflow/tracking.py) anchors MLflow storage inside `research-code/` regardless of your working directory:
-
-- **Backend store (metadata)**: `research-code/mlflow.db` (SQLite — supports fast search and the local Model Registry)
-- **Artifact store (files)**: `research-code/mlartifacts/` (configs, checkpoints, probe outputs, plots, models)
-
-Both are gitignored. Every run automatically records `git.commit`, `git.branch`, `git.dirty`, `experiment.template`, flattened parameters, and a copy of its YAML config.
-
-## Quickstart
+## Setup
 
 From `research-code/`:
 
 ```bash
-# Option A: uv
+# Option A: uv (recommended)
 uv sync
 
-# Option B: venv + pip
+# Option B: standard venv + pip
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1   # or: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1   # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 1. List available templates & run the main loop
+*(If using `uv`, prefix the `python` commands below with `uv run`, or activate `.venv` first.)*
+
+---
+
+## Basic usage
+
+### 1. Run an active template
+
+`mlflow/run_experiment.py` automatically discovers templates in `mlflow/templates-used/` and looks inside each template's folder for both `experiment.py` and its `configs/*.yaml`:
 
 ```bash
-# List templates and their configs
-python src/mlflow/run_experiment.py --list-templates
+# List active templates and their configs
+python mlflow/run_experiment.py --list-templates
 
-# Run using the default config in mlflow/templates/basic-training/configs/
-python src/mlflow/run_experiment.py --template basic-training
+# Run the included dummy-example template using its default config
+python mlflow/run_experiment.py --template dummy-example
 
-# Or pick a specific config inside that template folder
-python src/mlflow/run_experiment.py --template basic-training --config baseline --seed 7
+# Override config, seed, or run name from the CLI
+python mlflow/run_experiment.py --template dummy-example --config default --seed 7 --run-name demo-seed7
 ```
 
-### 2. Optional helper scripts (`mlflow/scripts/`)
+### 2. Run an active helper script
+
+Scripts in `mlflow/scripts-used/` operate on your local `mlflow.db` across any experiment type:
 
 ```bash
-# Run a nested parameter grid sweep
-python mlflow/scripts/run_sweep.py --template basic-training --config sweep
-
-# List local experiments
-python mlflow/scripts/compare_runs.py
-
-# Compare runs in an experiment
-python mlflow/scripts/compare_runs.py --experiment example-baseline --metric best_val_loss
+python mlflow/scripts-used/dummy_script.py
 ```
 
-### 3. Inspect runs in the MLflow UI
+### 3. Activate a reusable template or script (drag & drop)
+
+Browse [mlflow-reusable/README.md](mlflow-reusable/README.md), then copy or drag what you want into `mlflow/` — **no import edits required**:
+
+- **Template**: Copy `mlflow-reusable/templates/basic-training/` into `mlflow/templates-used/basic-training/`, then run:
+  ```bash
+  python mlflow/run_experiment.py --template basic-training
+  ```
+- **Script**: Copy `mlflow-reusable/scripts/compare_runs.py` into `mlflow/scripts-used/compare_runs.py`, then run:
+  ```bash
+  python mlflow/scripts-used/compare_runs.py --experiment example-baseline --metric best_val_loss
+  ```
+
+When you no longer need the starter `dummy-example/` or `dummy_script.py` in `mlflow/`, simply delete them.
+
+### 4. Write your own project experiment in `src/`
+
+Every experiment implements one small function — no training loop or loss assumptions:
+
+```python
+# src/my_probe.py
+from typing import Any
+from experiment import ExperimentResult, RunContext
+
+def run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult:
+    # Log arbitrary values at any step (fine-tune checkpoints, layers, eval batches, etc.)
+    ctx.log_metrics({"probe_acc": 0.86, "kl_div": 0.04}, step=100)
+    ctx.log_dict({"details": "..."}, "outputs/probe.json")
+
+    return ExperimentResult(
+        metrics={"final_probe_acc": 0.86},
+        artifacts={"outputs/summary.json": {"status": "ok"}},
+    )
+```
+
+Create a config in `configs/my_probe.yaml`:
+
+```yaml
+experiment_name: "layer-probes"
+template: "src.my_probe:run"
+run_name: "probe-layer-12"
+seed: 42
+
+tags:
+  tree_node: "experiment-a1"   # links back to research-context/tree/experiment-a1.md
+
+params:
+  layer: 12
+  batch_size: 32
+```
+
+Run it with the same main loop:
+
+```bash
+python mlflow/run_experiment.py --config configs/my_probe.yaml
+```
+
+### 5. View runs in the MLflow UI
 
 From `research-code/`:
 
@@ -101,4 +163,16 @@ From `research-code/`:
 mlflow ui --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts
 ```
 
-Then open `http://127.0.0.1:5000` in your browser.
+Open `http://127.0.0.1:5000` in your browser to compare curves, parameters, tags, and artifacts.
+
+---
+
+## Working with agents
+
+Gemini automatically discovers the instructions for this workflow via [GEMINI.md](../GEMINI.md). With other agents, point them to `research-code/mlflow-skill/SKILL.md` first.
+
+Example prompts:
+
+- *"Activate the `basic-training` template and `compare_runs.py` script from `mlflow-reusable/`."*
+- *"Create a fine-tune probing experiment in `src/` that logs cosine similarity every 50 steps and links to tree node `experiment-e`."*
+- *"Run a sweep over `learning_rate` and `regularization`, then print a comparison table for this week's status report."*

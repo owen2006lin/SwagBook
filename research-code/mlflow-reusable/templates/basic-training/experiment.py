@@ -1,4 +1,4 @@
-"""Template: basic-training
+"""Template: basic-training (drag this folder into `mlflow/templates-used/` to activate).
 
 Iterative training loop boilerplate tracking train/val loss and accuracy.
 Replace the body with your framework's training loop (e.g. PyTorch,
@@ -12,7 +12,7 @@ import math
 import random
 from typing import Any
 
-from src.mlflow.experiment import ExperimentResult, RunContext
+from experiment import ExperimentResult, RunContext
 
 
 def run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult:
@@ -24,8 +24,6 @@ def run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult:
 
     rng = random.Random(seed)
 
-    # Smooth synthetic dynamics sensitive to hyperparameters so runs are
-    # meaningful to compare in the MLflow UI.
     lr_penalty = abs(math.log10(max(learning_rate, 1e-6)) - math.log10(0.03))
     reg_penalty = abs(regularization - 0.01) * 4.0
     capacity_bonus = min(math.log2(max(hidden_dim, 2)) / 20.0, 0.25)
@@ -73,8 +71,6 @@ def run(params: dict[str, Any], ctx: RunContext) -> ExperimentResult:
         "hidden_dim": float(hidden_dim),
     }
 
-    # For real models, you can also log framework models directly via MLflow
-    # inside this function (e.g. `mlflow.pytorch.log_model(...)`).
     return ExperimentResult(
         metrics={
             "final_train_loss": round(train_loss, 5),

@@ -1,13 +1,11 @@
-"""Optional, experiment-agnostic script: compare local MLflow runs from the CLI.
+"""Reusable, experiment-agnostic script: compare local MLflow runs from the CLI.
 
-Displays whichever parameters and metrics you pass via `--params` / `--metrics`,
-or auto-selects varying parameters and common metrics. Outputs a Markdown table
-suitable for `research-context/tree/` notes or status reports.
+Drag and drop this file into `mlflow/scripts-used/` to activate it for your
+project. No import changes are needed.
 
-Examples:
-    python mlflow/scripts/compare_runs.py
-    python mlflow/scripts/compare_runs.py --experiment example-baseline --metric best_val_loss
-    python mlflow/scripts/compare_runs.py --experiment my-finetune --metric probe_score --descending --params lr,layer --metrics probe_score,kl_div
+Examples (once in `mlflow/scripts-used/`):
+    python mlflow/scripts-used/compare_runs.py
+    python mlflow/scripts-used/compare_runs.py --experiment example-baseline --metric best_val_loss
 """
 
 from __future__ import annotations
@@ -22,10 +20,12 @@ from mlflow.entities import Run
 from mlflow.tracking import MlflowClient
 
 RESEARCH_CODE_DIR = Path(__file__).resolve().parents[2]
-if str(RESEARCH_CODE_DIR) not in sys.path:
-    sys.path.insert(0, str(RESEARCH_CODE_DIR))
+MLFLOW_DIR = RESEARCH_CODE_DIR / "mlflow"
+for _p in (str(MLFLOW_DIR), str(RESEARCH_CODE_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from src.mlflow.tracking import get_default_tracking_uri
+from tracking import get_default_tracking_uri
 
 
 def _parse_csv(raw: str | None) -> list[str]:

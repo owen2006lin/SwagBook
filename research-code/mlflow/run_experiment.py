@@ -1,15 +1,15 @@
 """Main experiment runner for local MLflow workflows.
 
 When using a template (`--template <name>` or `template: <name>` in YAML), this
-runner looks inside `research-code/mlflow/templates/<name>/` for both the
+runner looks inside `research-code/mlflow/templates-used/<name>/` for both the
 experiment implementation (`experiment.py`) and any configs specific to it
 (`configs/*.yaml`).
 
 Examples:
-    python src/mlflow/run_experiment.py --list-templates
-    python src/mlflow/run_experiment.py --template basic-training
-    python src/mlflow/run_experiment.py --template basic-training --config baseline
-    python src/mlflow/run_experiment.py --config configs/my_custom_run.yaml
+    python mlflow/run_experiment.py --list-templates
+    python mlflow/run_experiment.py --template dummy-example
+    python mlflow/run_experiment.py --template dummy-example --config default
+    python mlflow/run_experiment.py --config configs/my_project_run.yaml
 """
 
 from __future__ import annotations
@@ -21,11 +21,13 @@ from typing import Any
 
 import yaml
 
-RESEARCH_CODE_DIR = Path(__file__).resolve().parents[2]
-if str(RESEARCH_CODE_DIR) not in sys.path:
-    sys.path.insert(0, str(RESEARCH_CODE_DIR))
+MLFLOW_DIR = Path(__file__).resolve().parent
+RESEARCH_CODE_DIR = MLFLOW_DIR.parent
+for _p in (str(MLFLOW_DIR), str(RESEARCH_CODE_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from src.mlflow.experiment import (
+from experiment import (
     execute_single_run,
     list_template_configs,
     list_templates,
@@ -44,15 +46,15 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
         "--template",
         type=str,
         default=None,
-        help="Template folder name in mlflow/templates/ (e.g. basic-training) or 'module.path:callable'.",
+        help="Active template name in mlflow/templates-used/ (e.g. dummy-example) or 'src.my_module:run'.",
     )
     parser.add_argument(
         "--config",
         type=str,
         default=None,
         help=(
-            "Config file path, or config name inside mlflow/templates/<template>/configs/ "
-            "(e.g. baseline or baseline.yaml)."
+            "Config file path, or config name inside mlflow/templates-used/<template>/configs/ "
+            "(e.g. default or default.yaml)."
         ),
     )
     parser.add_argument("--run-name", type=str, default=None, help="Override run_name from config.")
@@ -60,7 +62,7 @@ def parse_args() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
     parser.add_argument(
         "--list-templates",
         action="store_true",
-        help="List templates and their configs in mlflow/templates/ and exit.",
+        help="List active templates and their configs in mlflow/templates-used/ and exit.",
     )
     return parser, parser.parse_args()
 
@@ -70,9 +72,12 @@ def main() -> None:
     if args.list_templates:
         templates = list_templates()
         if not templates:
-            print("No templates found in mlflow/templates/. Use a 'module.path:callable' target in your config.")
+            print(
+                "No active templates in mlflow/templates-used/. "
+                "Drag a folder from mlflow-reusable/templates/ here, or use a 'src.my_module:run' target."
+            )
         else:
-            print("Available templates:")
+            print("Active templates (mlflow/templates-used/):")
             for name in templates:
                 configs = [p.name for p in list_template_configs(name)]
                 cfg_str = ", ".join(configs) if configs else "(no configs)"
