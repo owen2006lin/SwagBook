@@ -2,7 +2,7 @@
 id: root
 label: Research Question
 parent: null
-children: [hypothesis-a, hypothesis-b]
+children: [hypothesis-a, hypothesis-b, folder]
 ---
 
 # Research Question
