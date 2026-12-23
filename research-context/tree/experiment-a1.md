@@ -2,7 +2,7 @@
 id: experiment-a1
 label: Experiment A1
 parent: hypothesis-a
-children: []
+children: [result-a]
 ---
 
 # Experiment A1
