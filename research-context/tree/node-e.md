@@ -2,7 +2,7 @@
 id: node-e
 label: Node E
 parents: [node-d, hypothesis-b]
-children: []
+children: [node-f]
 ---
 
 # Node E

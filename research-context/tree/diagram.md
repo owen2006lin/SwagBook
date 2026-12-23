@@ -12,6 +12,8 @@ graph TD
     direction-c["Direction C"]
     node-d["Node D"]
     node-e["Node E"]
+    new-source("New Source / Paper"):::external
+    node-f["Node F"]
     folder[/"folder/"/]
 
     root --> hypothesis-a
@@ -22,6 +24,8 @@ graph TD
     direction-c --> node-d
     node-d --> node-e
     hypothesis-b --> node-e
+    node-e --> node-f
+    new-source --> node-f
     root --> folder
 
     click root href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/root.md" "Open root.md" _blank
@@ -32,12 +36,17 @@ graph TD
     click direction-c href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/direction-c.md" "Open direction-c.md" _blank
     click node-d href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-d.md" "Open node-d.md" _blank
     click node-e href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-e.md" "Open node-e.md" _blank
+    click new-source href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/new-source.md" "Open new-source.md" _blank
+    click node-f href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/node-f.md" "Open node-f.md" _blank
     click folder href "https://github.com/owen2006lin/SwagBook/blob/master/research-context/tree/folder/folder.md" "Open folder/folder.md" _blank
 
     classDef deadEnd fill:#fdecea,stroke:#d32f2f,stroke-width:2px,color:#d32f2f,text-decoration:line-through
+    classDef external stroke-dasharray:5 5
 ```
 
 A node can have more than one parent (Node E is reached from both Hypothesis B and Node D); its file lists them under `parents`.
+
+A rounded node with a dashed border is an outside source, such as a paper. Nothing in the tree leads to it, but it can feed into nodes (New Source / Paper feeds into Node F). Its file has `parent: null`, and in the diagram it gets the `external` class.
 
 A node crossed out in red is a dead end: that direction stops there. Its file has `status: dead-end`, and in the diagram it gets the `deadEnd` class.
 
@@ -51,7 +60,14 @@ Clicking a node opens its file in a new tab. Links point at the `master` branch 
       - [~~Result A~~](result-a.md) (dead end)
   - [Hypothesis B](hypothesis-b.md)
     - [Node E](node-e.md)
+      - [Node F](node-f.md)
   - [Direction C](direction-c.md)
     - [Node D](node-d.md)
       - [Node E](node-e.md)
+        - [Node F](node-f.md)
   - [folder/](folder/folder.md)
+
+Outside sources:
+
+- [New Source / Paper](new-source.md)
+  - [Node F](node-f.md)
