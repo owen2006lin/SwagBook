@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-NOT_NODES = {"diagram.md"}
+NOT_NODES = {"diagram.md", "README.md"}
 SKILL_DIR = "tree-skill"
 
 

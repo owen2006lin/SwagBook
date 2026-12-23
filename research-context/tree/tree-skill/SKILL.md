@@ -10,7 +10,7 @@ The tree lives in `research-context/tree/`. It has two parts that must always ag
 - **`diagram.md`**: a Mermaid graph of the nodes, with a click link on each node and a plain linked list of the nodes under the graph (the "backup list").
 - **Node files**: one Markdown file per node, named after the node's id.
 
-Everything below is relative to `research-context/tree/`. `diagram.md` and the `tree-skill/` folder are not nodes.
+Everything below is relative to `research-context/tree/`. `diagram.md`, `README.md`, and the `tree-skill/` folder are not nodes.
 
 After any change, run the checker and fix what it reports:
 

@@ -1,52 +1,23 @@
 # Research Template
 
-## The research tree
+A lightweight template for organizing research context alongside your code, built to be read and maintained with AI agents.
 
-The research tree is a map of where your research has been and where it is going: the question you started from, the directions you tried, what they led to, and which ones you dropped. You don't edit it by hand. You tell an agent what happened, and it updates the tree for you.
+## Research tree
 
-### What it looks like
+A Mermaid diagram and linked set of node notes in [research-context/tree/](research-context/tree/) that map where your research has been and where it is going — questions, hypotheses, experiments, dead ends, and outside sources.
 
-```mermaid
-graph TD
-    q["Research Question"]
-    h1["Hypothesis 1"]
-    h2["Hypothesis 2"]
-    r1["<s>Result 1</s><br/>dead end"]:::deadEnd
-    e2["Experiment 2"]
-    p("Outside paper"):::external
-    next["Next direction"]
+- See [research-context/tree/README.md](research-context/tree/README.md) for how it works and example prompts.
+- Open [research-context/tree/diagram.md](research-context/tree/diagram.md) on GitHub to browse the graph and click into any node.
 
-    q --> h1
-    q --> h2
-    h1 --> r1
-    h2 --> e2
-    e2 --> next
-    p --> next
+## Status reports
 
-    classDef deadEnd fill:#fdecea,stroke:#d32f2f,stroke-width:2px,color:#d32f2f,text-decoration:line-through
-    classDef external stroke-dasharray:5 5
-```
+End-of-week status probes in [research-context/status_reports/](research-context/status_reports/) that recap **Results**, **Discovery**, **Novelty Check**, and **Story**, with templates for full weekly recaps, quick pulses, and milestone reviews.
 
-- **A box** is a step: a question, hypothesis, experiment, result or direction.
-- **Red and crossed out** means a dead end: that direction stops there.
-- **A dashed, rounded box** is an outside source, such as a paper, that influenced a decision without being part of the tree.
-- **Two arrows into one box** means it came from both. Branches can rejoin.
+- See [research-context/status_reports/README.md](research-context/status_reports/README.md) for templates and usage.
 
-This is only an example. The real tree is in [research-context/tree/diagram.md](research-context/tree/diagram.md). Open it on GitHub and click any box to read the notes behind it.
+## Working with agents
 
-### Working with it
+Gemini automatically discovers the skills for both sections via [GEMINI.md](GEMINI.md). With other agents, point them to the relevant skill first:
 
-Just tell an agent what you want, in plain words. For example:
-
-- "What does the research tree look like right now?"
-- "Add an experiment under Hypothesis B called Experiment B1, testing whether X holds when Y."
-- "Experiment B1 failed. Mark it as a dead end and note why."
-- "I read [paper]. Add it as an outside source, and add a new direction that follows from it and from Experiment E."
-- "Rename Node D to Pilot Study."
-- "Summarize every dead end and why we dropped it."
-
-The agent keeps the diagram and the notes behind each box in step. It runs a check afterwards to confirm nothing is out of sync.
-
-### Which agents know how
-
-Gemini is pointed to the tree's instructions in [GEMINI.md](GEMINI.md). With other agents, start by saying: "Read `research-context/tree/tree-skill/SKILL.md` first."
+- Tree: `research-context/tree/tree-skill/SKILL.md`
+- Status reports: `research-context/status_reports/status-reports-skill/SKILL.md`
